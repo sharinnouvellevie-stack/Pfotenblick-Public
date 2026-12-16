@@ -303,3 +303,46 @@ change('../llui/lltoolbar.cpp',anchor,anchor+'''
             button_p.auto_resize = true;
         }
     }''')
+
+# The visible row has independent hit boxes. Resolve the real command on click
+# so toolbar reloads never leave stale pointers and native enable checks apply.
+anchor='    LLToolBarButton* createButton(const LLCommandId& id);'
+change('../llui/lltoolbar.h',anchor,anchor+'''
+    void invokePfotenblickAction(const LLCommandId& id)
+    {
+        auto it = mButtonMap.find(id.uuid());
+        if (it != mButtonMap.end() && it->second)
+            it->second->onCommit();
+    }''')
+anchor='    mBottomToolbarPanel = getChild<LLView>("bottom_toolbar_panel");'
+change('lltoolbarview.cpp',anchor,anchor+'''
+    const char* const pbActions[] = {''' + entries + '''};
+    for (const char* key : pbActions)
+    {
+        const LLCommandId id{std::string(key)};
+        getChild<LLButton>(std::string("pb_action_")+key)->setCommitCallback(
+            [this,id](LLUICtrl*,const LLSD&) {
+                const S32 loc = hasCommand(id);
+                if (loc != LLToolBarEnums::TOOLBAR_NONE && mToolbars[loc])
+                    mToolbars[loc]->invokePfotenblickAction(id);
+            });
+    }''')
+anchor='    LLRect toolbar_rects[LLToolBarEnums::TOOLBAR_COUNT];'
+change('lltoolbarview.cpp',anchor,'''    auto* pbRow = getChild<LLView>("PBActionBar");
+    pbRow->setVisible(mShowToolbars);
+    const S32 pbWidth = pbRow->getRect().getWidth();
+    const char* const pbKeys[] = {''' + entries + '''};
+    S32 pbUnits = 0;
+    for (const char* key : pbKeys)
+    {
+        auto* action = pbRow->getChild<LLButton>(std::string("pb_action_")+key);
+        const S32 left = pbWidth * pbUnits / 1012;
+        pbUnits += std::string(key) == "stop_animations" ? 202 : 90;
+        const S32 width = llmax(1, pbWidth * pbUnits / 1012 - left - 2);
+        if (action->getRect().mLeft != left+1 || action->getRect().getWidth() != width)
+        {
+            action->reshape(width,52);
+            action->setOrigin(left+1,5);
+        }
+    }
+''' + anchor)

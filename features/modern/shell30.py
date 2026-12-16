@@ -166,6 +166,24 @@ def dock(root):
     row.attrib.update(background_visible='true',background_opaque='true',bg_opaque_image='PBGlass',bg_opaque_image_overlay='1 1 1 1')
     node(root,'PBDockRow',left=6,width=1012)
     row.set('width','1012')
+    # Preserve the command registry and account layout, but draw a distinct row.
+    node(root,'PBDockRow',visible='false')
+    actions=put(node(root,'bottom_toolbar_panel'),'panel','PBActionBar',6,80,1012,62,
+        follows='left|right|bottom',background_visible='true',background_opaque='true',
+        bg_opaque_image='PBGlass',bg_opaque_image_overlay='1 1 1 1',mouse_opaque='true')
+    x=0
+    for key,label in zip(ORDER,LABELS):
+        width=202 if key=='stop_animations' else 90
+        stop=key=='stop_animations'
+        b=button(actions,'pb_action_'+key,label,x+1,5,width-2,52,label,
+                 '' if stop else 'PB31Glyph_'+key)
+        b.attrib.update(font='SansSerifSmall',pad_bottom='0' if stop else '-13',
+                        use_ellipses='true',auto_resize='false')
+        if stop:
+            b.attrib.update(image_unselected='PBStop32',image_selected='PBStop32')
+        b.attrib.update(image_top_pad='0',image_bottom_pad='0',chrome='true',
+                        image_overlay_selected_color='1 1 1 1',image_overlay_disabled_color='1 1 1 0.6')
+        x+=width
 
 def status(root):
     root.attrib.update(height='38',top='0',bg_opaque_image='PBTop',bg_opaque_image_overlay='1 1 1 1',
@@ -215,6 +233,7 @@ def stage30(source,out):
             ('PBOutline','#38203b8f','#cd87ef',8),('PBAction','#b855ed','#e6afff',8),
             ('PBSelected','#713470ce','#d97fff80',8)]:
         asset(k,rounded(color,border,r),r)
+    asset('PBStop32',rounded('#c81562','#ff86bf',14),14)
     asset('PBRule',Image.new('RGBA',(4,4),'#d9b8de77'))
     line=Image.new('RGBA',(64,32))
     ImageDraw.Draw(line).rounded_rectangle((2,29,61,31),radius=1,fill='#ec8bff')

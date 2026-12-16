@@ -30,6 +30,21 @@ def check(folder):
     for k in ('pb_send','pb_voice','default_chat_bar','local_chat_button'):
         one(chat,k)
     assert one(one(bar,'PBDockRow'),'toolbar_bottom').get('button_display_mode')=='icons_only'
+    from prepare_smartbar import ORDER
+    actions=one(bar,'PBActionBar')
+    assert one(bar,'PBDockRow').get('visible')=='false'
+    assert [b.get('name') for b in actions.findall('button')]==['pb_action_'+k for k in ORDER]
+    end=0
+    for key in ORDER:
+        b=one(actions,'pb_action_'+key)
+        assert b.get('label') and b.get('tool_tip')
+        if key=='stop_animations':
+            assert b.get('image_unselected')=='PBStop32'
+        else:
+            assert b.get('image_overlay')=='PB31Glyph_'+key
+        assert int(b.get('left'))>=end
+        end=int(b.get('left'))+int(b.get('width'))
+        assert end<=int(actions.get('width'))
     commands=ET.parse(folder/'app_settings/commands.xml').getroot()
     assert one(commands,'stop_animations').get('execute_function')=='Tools.StopAllAnimations'
     for lang in ('de','en'):
@@ -52,15 +67,17 @@ def check(folder):
         one(preview,'Discard')
     for path in (skin,folder/'skins/firestorm/themes/pfotenblick_neko'):
         atlas=ET.parse(path/'textures/textures.xml').getroot()
-        from prepare_smartbar import ORDER
         for key in ORDER:
             cmd=one(commands,key)
             assert cmd.get('execute_function') and cmd.get('icon')=='PB25_Icon_'+key
+            tile=one(atlas,'PB25_Icon_'+key)
+            with Image.open(path/'textures'/tile.get('file_name')) as img:
+                assert img.height==104 and img.getchannel('A').getbbox()
             if key=='stop_animations': continue
             glyph=one(atlas,'PB31Glyph_'+key)
             with Image.open(path/'textures'/glyph.get('file_name')) as img:
                 assert img.size==(104,104) and img.getchannel('A').getbbox()
-        for name in ['PBHeart','PBHeartOn','PBChosen','PBBell','PBPin','PBMic','PBSend','PBAction','PBGlass',
+        for name in ['PBStop32','PBHeart','PBHeartOn','PBChosen','PBBell','PBPin','PBMic','PBSend','PBAction','PBGlass',
                      'PB25_Icon_stop_animations','PB25_Icon_pb_smartpad','PB25_Icon_preferences']:
             rel=one(atlas,name).get('file_name')
             assert rel.startswith('pfotenblick/v30/')
