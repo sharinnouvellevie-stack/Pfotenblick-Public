@@ -1,0 +1,34 @@
+<?xml version='1.0' encoding='utf-8'?>
+<floater name="pfotenblick_homes" title="Meine Zuhause">
+  <floater.string name="home_prefix">Zuhause</floater.string>
+  <floater.string name="instructions">An einem deiner Orte stehen, einen Namen eingeben und auf „Hier speichern“ klicken.</floater.string>
+  <floater.string name="not_ready">Deine Zuhause sind nach der Anmeldung verfügbar.</floater.string>
+  <floater.string name="data_invalid">Die gespeicherten Ziele konnten nicht gelesen werden. Es wurde nichts verändert.</floater.string>
+  <floater.string name="saved">Ort gespeichert – auch die Höhe.</floater.string>
+  <floater.string name="renamed">Name gespeichert.</floater.string>
+  <floater.string name="cleared">Ziel entfernt. Der Name bleibt erhalten.</floater.string>
+  <floater.string name="save_failed">Für diese Sitzung gespeichert; die Einstellungsdatei konnte nicht geschrieben werden.</floater.string>
+  <floater.string name="invalid_location">Dieser Standort konnte nicht gespeichert werden.</floater.string>
+  <floater.string name="travelling">Dein Ziel wird gesucht …</floater.string>
+  <floater.string name="region_unavailable">Die Region antwortet gerade nicht. Bitte später erneut versuchen.</floater.string>
+  <floater.string name="empty">Noch kein Ort gespeichert.</floater.string>
+  <floater.string name="hidden">Standort ausgeblendet.</floater.string>
+  <text name="heading">Deine drei Lieblingsplätze</text>
+  <text name="intro">An einem deiner Orte stehen, einen Namen eingeben und auf „Hier speichern“ klicken.</text>
+  <text name="status" />
+  <panel name="slot_1">
+    <button name="save_1" label="Hier speichern" tool_tip="Aktuellen Standort für diesen Platz speichern (ersetzt das bisherige Ziel)." />
+    <button name="travel_1" label="Hinreisen" tool_tip="Zum gespeicherten Ort teleportieren." />
+    <button name="clear_1" label="Leeren" tool_tip="Nur dieses Ziel entfernen; der Name bleibt erhalten." />
+  </panel>
+  <panel name="slot_2">
+    <button name="save_2" label="Hier speichern" tool_tip="Aktuellen Standort für diesen Platz speichern (ersetzt das bisherige Ziel)." />
+    <button name="travel_2" label="Hinreisen" tool_tip="Zum gespeicherten Ort teleportieren." />
+    <button name="clear_2" label="Leeren" tool_tip="Nur dieses Ziel entfernen; der Name bleibt erhalten." />
+  </panel>
+  <panel name="slot_3">
+    <button name="save_3" label="Hier speichern" tool_tip="Aktuellen Standort für diesen Platz speichern (ersetzt das bisherige Ziel)." />
+    <button name="travel_3" label="Hinreisen" tool_tip="Zum gespeicherten Ort teleportieren." />
+    <button name="clear_3" label="Leeren" tool_tip="Nur dieses Ziel entfernen; der Name bleibt erhalten." />
+  </panel>
+</floater>

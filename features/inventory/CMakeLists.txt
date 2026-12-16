@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.16)
+project(PfotenblickInventoryTests LANGUAGES CXX)
+enable_testing()
+add_executable(duplicate_images_test duplicate_images_test.cpp)
+target_compile_features(duplicate_images_test PRIVATE cxx_std_17)
+add_test(NAME inventory-duplicate-images COMMAND duplicate_images_test)

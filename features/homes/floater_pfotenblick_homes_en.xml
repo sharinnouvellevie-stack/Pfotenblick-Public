@@ -1,0 +1,41 @@
+<?xml version='1.0' encoding='utf-8'?>
+<floater name="pfotenblick_homes" title="My homes" width="590" height="444" can_resize="false" can_minimize="true" can_close="true" save_rect="true" save_visibility="false" single_instance="true" reuse_instance="true" layout="topleft" positioning="centered">
+  <floater.string name="home_prefix">Home</floater.string>
+  <floater.string name="instructions">Stand at one of your places, enter a name and click Save here.</floater.string>
+  <floater.string name="not_ready">Your homes are available after logging in.</floater.string>
+  <floater.string name="data_invalid">Saved homes could not be read. No saved places were changed.</floater.string>
+  <floater.string name="saved">Place saved, including its height.</floater.string>
+  <floater.string name="renamed">Name saved.</floater.string>
+  <floater.string name="cleared">Destination removed. Its name was kept.</floater.string>
+  <floater.string name="save_failed">Saved for this session; the settings file could not be written.</floater.string>
+  <floater.string name="invalid_location">This location could not be saved.</floater.string>
+  <floater.string name="travelling">Looking up your destination ...</floater.string>
+  <floater.string name="region_unavailable">The region did not respond. Please try again later.</floater.string>
+  <floater.string name="empty">No place saved yet.</floater.string>
+  <floater.string name="hidden">Location hidden.</floater.string>
+  <icon name="paw" image_name="Home_Off" left="14" top="31" width="25" height="25" layout="topleft" />
+  <text name="heading" left="48" top="31" height="24" width="520" font="SansSerifBig" font_style="BOLD" layout="topleft" follows="left|top">Your three favourite places</text>
+  <text name="intro" left="14" top="62" height="34" width="560" wrap="true" layout="topleft" follows="left|top">Stand at one of your places, enter a name and click Save here.</text>
+  <text name="status" left="14" top="384" height="42" width="560" wrap="true" layout="topleft" follows="left|top" />
+  <panel name="slot_1" left="0" top="103" height="84" width="590" layout="topleft" follows="left|top">
+    <line_editor name="name_1" left="14" top="0" height="24" width="222" max_length_chars="40" commit_on_focus_lost="true" layout="topleft" />
+    <text name="location_1" left="14" top="35" height="22" width="560" use_ellipses="true" wrap="false" layout="topleft" />
+    <button name="save_1" label="Save here" tool_tip="Save your current location in this slot, replacing its previous destination." left="246" top="0" height="24" width="118" layout="topleft" />
+    <button name="travel_1" label="Travel" tool_tip="Teleport to this saved place." left="372" top="0" height="24" width="96" layout="topleft" />
+    <button name="clear_1" label="Clear" tool_tip="Remove only this destination, keeping its name." left="476" top="0" height="24" width="98" layout="topleft" />
+  </panel>
+  <panel name="slot_2" left="0" top="195" height="84" width="590" layout="topleft" follows="left|top">
+    <line_editor name="name_2" left="14" top="0" height="24" width="222" max_length_chars="40" commit_on_focus_lost="true" layout="topleft" />
+    <text name="location_2" left="14" top="35" height="22" width="560" use_ellipses="true" wrap="false" layout="topleft" />
+    <button name="save_2" label="Save here" tool_tip="Save your current location in this slot, replacing its previous destination." left="246" top="0" height="24" width="118" layout="topleft" />
+    <button name="travel_2" label="Travel" tool_tip="Teleport to this saved place." left="372" top="0" height="24" width="96" layout="topleft" />
+    <button name="clear_2" label="Clear" tool_tip="Remove only this destination, keeping its name." left="476" top="0" height="24" width="98" layout="topleft" />
+  </panel>
+  <panel name="slot_3" left="0" top="287" height="84" width="590" layout="topleft" follows="left|top">
+    <line_editor name="name_3" left="14" top="0" height="24" width="222" max_length_chars="40" commit_on_focus_lost="true" layout="topleft" />
+    <text name="location_3" left="14" top="35" height="22" width="560" use_ellipses="true" wrap="false" layout="topleft" />
+    <button name="save_3" label="Save here" tool_tip="Save your current location in this slot, replacing its previous destination." left="246" top="0" height="24" width="118" layout="topleft" />
+    <button name="travel_3" label="Travel" tool_tip="Teleport to this saved place." left="372" top="0" height="24" width="96" layout="topleft" />
+    <button name="clear_3" label="Clear" tool_tip="Remove only this destination, keeping its name." left="476" top="0" height="24" width="98" layout="topleft" />
+  </panel>
+</floater>

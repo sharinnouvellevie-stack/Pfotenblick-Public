@@ -1,0 +1,4 @@
+{
+  "pyinstaller": "6.16.0",
+  "pyinstaller_hooks_contrib": "2025.9"
+}

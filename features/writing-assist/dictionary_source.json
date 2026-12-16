@@ -1,0 +1,45 @@
+{
+  "name": "LibreOffice de_DE_frami / igerman98",
+  "repository": "LibreOffice/dictionaries",
+  "revision": "31bc2a1104a1cd175f900902f994c76dea35c763",
+  "encoding": "ISO8859-1",
+  "license": "GPLv2 or GPLv3",
+  "files": [
+    {
+      "file": "de_DE_frami.aff",
+      "bytes": 19067,
+      "sha256": "646bf3333ac69c23e9d794533ee5241d6f755c359e8fe10a648f87613743d594",
+      "git_blob": "12b9b584bd0806589bb499ae2967ae42b5cf87a6"
+    },
+    {
+      "file": "de_DE_frami.dic",
+      "bytes": 4356903,
+      "sha256": "4ca3c958b0e5545910999bc246f668840bf8ede3df8e5e6790d05edd5a586c38",
+      "git_blob": "3d02c29db21679f65331a1ba5bb068babbb5fb45"
+    },
+    {
+      "file": "README_de_DE_frami.txt",
+      "bytes": 752,
+      "sha256": "c141f4f79c428b7348b5012836f4ad3db4d124f288f15effc22696dc876512ae",
+      "git_blob": "43d6c6c45ea75016b8b912d87a29e99a90a38635"
+    },
+    {
+      "file": "README_extension_owner.txt",
+      "bytes": 1444,
+      "sha256": "7662cbc363fdee12bc03a5295148587bb76923c121792a401115e654fea37b5c",
+      "git_blob": "822409cc8828a7a519111b0462efbb3df35c5b56"
+    },
+    {
+      "file": "COPYING_GPLv2",
+      "bytes": 17992,
+      "sha256": "e7431ac20e815b6797369e802f9e4bb1b0082485060d8b096235f035d741bd89",
+      "git_blob": "a8cab0356b0b9656dd1a988d524772166016c4ec"
+    },
+    {
+      "file": "COPYING_GPLv3",
+      "bytes": 35147,
+      "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903",
+      "git_blob": "94a9ed024d3859793618152ea559a168bbcbb5e2"
+    }
+  ]
+}

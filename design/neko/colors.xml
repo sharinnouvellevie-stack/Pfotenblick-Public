@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<colors>
+  <color name="EmphasisColor" value="0.68 0.48 0.89 1" />
+  <color name="EmphasisColor_13" value="0.68 0.48 0.89 0.13" />
+  <color name="EmphasisColor_35" value="0.68 0.48 0.89 0.35" />
+  <color name="ButtonImageColor" value="0.80 0.70 0.96 1" />
+  <color name="FocusColor" value="0.70 0.51 0.95 1" />
+  <color name="BottomTrayAlphaColor" value="0.25 0.17 0.35 0.92" />
+  <color name="BottomTrayOpaqueColor" value="0.25 0.17 0.35 1" />
+  <color name="FloaterDefaultBackgroundColor" value="0.105 0.100 0.135 0.96" />
+  <color name="FloaterFocusBackgroundColor" value="0.145 0.130 0.185 0.98" />
+  <color name="FloaterFocusBorderColor" value="0.650 0.510 0.810 1" />
+  <color name="MenuBarBgColor" value="0.24 0.15 0.34 1" />
+  <color name="MenuDefaultBgColor" value="0.130 0.115 0.170 0.98" />
+  <color name="MenuItemHighlightBgColor" value="0.400 0.290 0.540 1" />
+  <color name="ButtonSelectedBgColor" value="0.415 0.305 0.555 1" />
+  <color name="ButtonLabelSelectedColor" value="0.980 0.950 1 1" />
+  <color name="BackgroundChatColor" value="0.135 0.115 0.170 0.96" />
+  <color name="DkGray" value="0.12 0.10 0.17 1" />
+  <color name="ChatHistoryBgColor" value="0.09 0.075 0.13 1" />
+  <color name="IMHistoryBgColor" value="0.09 0.075 0.13 1" />
+  <color name="ChatHistoryTextColor" value="0.95 0.93 0.98 1" />
+  <color name="IMHistoryTextColor" value="0.95 0.93 0.98 1" />
+  <color name="ScriptBackground" value="0.17 0.13 0.23 1" />
+  <color name="floater_bg_color" value="0.20 0.12 0.29 1" />
+  <color name="floater_bg_color_a" value="0.20 0.12 0.29 0.97" />
+</colors>

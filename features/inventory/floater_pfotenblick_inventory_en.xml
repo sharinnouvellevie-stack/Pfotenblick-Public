@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<floater name="pfotenblick_inventory" title="Pfotenblick   /   SmartPad" width="1024" height="650" min_width="1024" min_height="650" can_resize="true" can_minimize="true" can_close="true" save_rect="true" save_visibility="false" single_instance="true" reuse_instance="true" layout="topleft" positioning="centered"><panel name="smartpad_frame" left="5" top="24" right="-5" bottom="-5" follows="all" layout="topleft" mouse_opaque="false" background_visible="true" background_opaque="true" bg_opaque_color="0.095 0.06 0.13 1"/><panel name="smartpad_bar" left="16" top="28" right="-16" height="42" follows="left|right|top" layout="topleft" mouse_opaque="false" background_visible="true" background_opaque="true" bg_opaque_color="0.19 0.12 0.24 1"/><panel name="smartpad_accent" left="16" top="28" width="5" height="42" follows="left|top" layout="topleft" mouse_opaque="false" background_visible="true" background_opaque="true" bg_opaque_color="1 0.16 0.52 1"/>
+  <floater.string name="ready">Outfits, clothing and uploads together in one place.</floater.string>
+  <floater.string name="not_ready">Log in to open your wardrobe and inventory.</floater.string>
+  <floater.string name="my_inventory">My inventory</floater.string>
+  <floater.string name="loading_images">Loading your inventory before checking images ...</floater.string>
+  <floater.string name="checking_images">Checking your images ...</floater.string>
+  <floater.string name="no_duplicates">No images with multiple inventory entries found.</floater.string>
+  <floater.string name="duplicates_found">[GROUPS] images with multiple entries; [ITEMS] entries in total.</floater.string>
+  <floater.string name="page">Page [PAGE] of [PAGES]</floater.string>
+  <floater.string name="images">Images</floater.string>
+  <floater.string name="sounds">Audio</floater.string>
+  <floater.string name="animations">Animations</floater.string>
+  <floater.string name="objects">Objects</floater.string>
+  <floater.string name="materials">Materials</floater.string>
+  <floater.string name="folder_unavailable">Folder not available</floater.string>
+  <floater.string name="choose_folder">Select exactly one folder in the normal Inventory window first.</floater.string>
+  <floater.string name="upload_saved">Upload folder selected. New uploads of this type will go there.</floater.string>
+  <floater.string name="loading_uploads">Loading your existing folders before setting up upload folders ...</floater.string>
+  <floater.string name="creating_uploads">Setting up your upload folders ...</floater.string>
+  <floater.string name="uploads_created">Upload folders ready for future uploads.</floater.string>
+  <floater.string name="upload_failed">The upload folders could not all be prepared. Please refresh and try again.</floater.string>
+  <text name="wardrobe_heading" left="34" top="37" width="466" height="27" follows="left|top" layout="topleft" wrap="true" font="SansSerifBig" font_style="BOLD" text_color="1 0.45 0.75 1">SmartPad   /   My wardrobe</text>
+  <line_editor name="wardrobe_search" label="Search outfits and clothes" tool_tip="Find clothes or outfits" left="517" top="34" right="-26" height="30" layout="topleft" follows="left|top|right" max_length_chars="128"/>
+  <tab_container name="inventory_tabs" left="16" top="75" width="992" height="510" follows="all" layout="topleft" tab_position="left" tab_min_width="154">
+    <panel name="outfits_tab" label="My outfits" width="832" height="482" follows="all" layout="topleft" background_visible="true" background_opaque="true" bg_opaque_color="0.15 0.10 0.20 1">
+      <panel class="outfit_gallery" name="outfits_gallery" filename="panel_pfotenblick_outfit_gallery.xml" left="4" top="5" width="824" height="390" follows="all" layout="topleft"/>
+      <button name="wear_outfit" label="Wear outfit" left="12" top="405" width="180" height="31" layout="topleft" follows="left|bottom" image_color="1 0.21 0.57 1" label_color="1 1 1 1"/>
+      <button name="save_outfit" label="Save current outfit ..." left="204" top="405" width="260" height="31" layout="topleft" follows="left|bottom" image_color="0.68 0.46 0.9 1" label_color="1 1 1 1"/>
+      <text name="outfit_hint" left="12" top="445" width="802" height="32" follows="left|bottom|right" layout="topleft" wrap="true">Select an outfit and click Wear outfit. Right-click a card to manage its preview photo.</text>
+    </panel>
+    <panel name="clothes_tab" label="Wardrobe" width="832" height="482" follows="all" layout="topleft" background_visible="true" background_opaque="true" bg_opaque_color="0.15 0.10 0.20 1">
+      <text name="clothes_hint" left="12" top="10" width="802" height="36" follows="left|top|right" layout="topleft" wrap="true">Find individual clothes, hair, shoes and attachments. Right-click an item for its usual wear actions.</text>
+      <combo_box name="clothes_kind" left="12" top="52" width="300" height="26" layout="topleft" follows="left|top">
+        <combo_box.item label="Clothes &amp; attachments" value="all"/>
+        <combo_box.item label="Clothes &amp; body parts" value="clothing"/>
+        <combo_box.item label="Attachments &amp; objects" value="attachments"/>
+      </combo_box>
+      <inventory_panel start_folder.type="root_inv" name="clothes_inventory" left="12" top="90" width="802" height="380" follows="all" layout="topleft" show_item_link_overlays="true" preinitialize_views="false" sort_order_setting="InventorySortOrder"/>
+    </panel>
+    <panel name="duplicates_tab" label="Duplicates" width="832" height="482" follows="all" layout="topleft" background_visible="true" background_opaque="true" bg_opaque_color="0.15 0.10 0.20 1">
+      <text name="image_hint" left="12" top="10" width="802" height="38" follows="left|top|right" layout="topleft" wrap="true">Find inventory entries that use the same image. Different uploads of similar-looking pictures are not compared.</text>
+      <scroll_list name="duplicates_list" left="12" top="61" width="802" height="304" follows="all" layout="topleft" multi_select="false" draw_heading="true" column_padding="8">
+        <column name="image_name" label="Image" width="270"/>
+        <column name="folder" label="Folder" width="438"/>
+        <column name="copies" label="Copies" width="70"/>
+      </scroll_list>
+      <button name="scan_images" label="Check images" left="12" top="377" width="150" height="26" layout="topleft" follows="left|bottom"/>
+      <button name="preview_duplicate" label="Preview" left="174" top="377" width="120" height="26" layout="topleft" follows="left|bottom"/>
+      <button name="show_duplicate" label="Show in inventory" left="306" top="377" width="184" height="26" layout="topleft" follows="left|bottom"/>
+      <button name="previous_page" label="Previous" left="560" top="377" width="110" height="26" layout="topleft" follows="left|bottom"/>
+      <button name="next_page" label="Next" left="682" top="377" width="110" height="26" layout="topleft" follows="left|bottom"/>
+      <text name="duplicate_status" left="12" top="417" width="802" height="28" follows="left|bottom|right" layout="topleft" wrap="true">Click Check images to search your inventory.</text>
+      <text name="page_status" left="12" top="450" width="802" height="24" follows="left|bottom|right" layout="topleft" wrap="true"/>
+    </panel>
+    <panel name="uploads_tab" label="Uploads" width="832" height="482" follows="all" layout="topleft" background_visible="true" background_opaque="true" bg_opaque_color="0.15 0.10 0.20 1">
+      <text name="upload_hint" left="12" top="10" width="802" height="42" follows="left|top|right" layout="topleft" wrap="true">Choose where new uploads are stored. Select a row, then open its folder or choose another folder in your inventory.</text>
+      <scroll_list name="uploads_list" left="12" top="65" width="802" height="200" follows="left|top|right" layout="topleft" multi_select="false" draw_heading="true" column_padding="8">
+        <column name="upload_type" label="File type" width="180"/>
+        <column name="upload_folder" label="Upload folder" width="594"/>
+      </scroll_list>
+      <button name="open_upload" label="Open folder" left="12" top="285" width="160" height="26" layout="topleft" follows="left|bottom"/>
+      <button name="choose_upload" label="Use selected folder" left="184" top="285" width="236" height="26" layout="topleft" follows="left|bottom" tool_tip="Select exactly one folder in the normal Inventory window, then click here for the selected file type."/>
+      <button name="refresh_uploads" label="Refresh" left="432" top="285" width="146" height="26" layout="topleft" follows="left|bottom"/>
+      <button name="create_uploads" label="Set up upload folders" left="12" top="338" width="256" height="26" layout="topleft" follows="left|bottom" tool_tip="Create or reuse Pfotenblick Uploads subfolders and use them for future uploads."/>
+      <text name="upload_setup_hint" left="284" top="333" width="518" height="44" follows="left|bottom|right" layout="topleft" wrap="true">Create or reuse Pfotenblick Uploads subfolders and use them for future uploads.</text>
+      <text name="upload_status" left="12" top="407" width="802" height="60" follows="left|bottom|right" layout="topleft" wrap="true">Your existing upload destinations are shown above.</text>
+    </panel>
+  </tab_container>
+  <text name="inventory_status" left="16" top="606" width="830" height="26" follows="left|bottom|right" layout="topleft" wrap="true">Outfits, clothing and uploads together in one place.</text>
+</floater>

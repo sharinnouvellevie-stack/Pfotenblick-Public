@@ -1,0 +1,26 @@
+#include <windows.h>
+1 RT_MANIFEST "@CMAKE_CURRENT_SOURCE_DIR@/app.manifest"
+100 RCDATA "@CMAKE_CURRENT_SOURCE_DIR@/assets/cat.png"
+60123 RCDATA "@CMAKE_CURRENT_SOURCE_DIR@/assets/cat.png"
+101 ICON "@CMAKE_CURRENT_SOURCE_DIR@/assets/neko.ico"
+
+1 VERSIONINFO
+FILEVERSION 1,0,1,0
+PRODUCTVERSION 1,0,1,0
+FILETYPE VFT_APP
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "040704b0"
+    BEGIN
+      VALUE "FileDescription", "Pfotenblick Katze in der Titelleiste\0"
+      VALUE "ProductName", "Pfotenblick mit Katze\0"
+      VALUE "ProductVersion", "1.0.1\0"
+      VALUE "OriginalFilename", "PfotenblickKatze.exe\0"
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x407, 1200
+  END
+END

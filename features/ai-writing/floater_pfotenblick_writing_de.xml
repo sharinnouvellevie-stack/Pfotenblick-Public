@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='utf-8'?>
+<floater name="pfotenblick_writing" title="Schreibhilfe">
+  <text name="intro">Prüfe den Vorschlag, bevor du ihn in deinen Chatentwurf übernimmst.</text>
+  <text name="original_label">Dein Entwurf</text>
+  <text name="suggestion_label">Vorschlag</text>
+  <text name="status">Für ganze Sätze muss die KI-Anbindung noch eingerichtet werden.</text>
+  <text name="note">Übernehmen ändert deinen Entwurf. Deine Chatnachricht sendest du weiterhin selbst.</text>
+  <button name="connect" label="KI verbinden" />
+  <button name="request" label="Text prüfen" />
+  <button name="apply" label="Übernehmen" />
+  <button name="discard" label="Verwerfen" />
+</floater>

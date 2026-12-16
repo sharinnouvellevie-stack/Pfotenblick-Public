@@ -1,0 +1,305 @@
+"""Integrate the reference layout into the pinned viewer before compilation."""
+from pathlib import Path
+import sys
+base=Path(sys.argv[1])/'indra'/'newview'
+
+def change(filename,old,new,count=1):
+    p=base/filename
+    s=p.read_text(encoding="utf-8")
+    if s.count(old)!=count:
+        raise RuntimeError(f'{p}: {old[:55]} expected {count}, found {s.count(old)}')
+    p.write_text(s.replace(old,new),encoding="utf-8")
+
+gallery='lloutfitgallery.cpp'
+change('lloutfitgallery.h','    bool mGalleryCreated;', '''    bool mGalleryCreated;
+    bool pbFavoritesOnly = false;
+    bool pbRefilter = false;
+public:
+    bool pbSmartPad() const { return getName() == "outfits_gallery"; }
+    void pbFilterFavorites(bool only) {
+        pbFavoritesOnly = only;
+        pbRefilter = true;
+    }
+    bool pbAvailable(const LLUUID& id) {
+        auto it = mOutfitMap.find(id);
+        return it != mOutfitMap.end() && it->second && pbVisible(it->second);
+    }
+    bool pbVisible(LLOutfitGalleryItem* item);
+private:''')
+change(gallery,'void LLOutfitGallery::draw()\n{','''bool LLOutfitGallery::pbVisible(LLOutfitGalleryItem* item)
+{
+    return !item->isHidden() && (!pbFavoritesOnly || item->isFavorite());
+}
+
+void LLOutfitGallery::draw()
+{
+    if (pbRefilter && mGalleryCreated) {
+        pbRefilter = false;
+        reArrangeRows();
+    }''')
+change(gallery,'(*it)->setHidden(hidden);','(*it)->setHidden(hidden || (pbFavoritesOnly && !(*it)->isFavorite()));')
+change(gallery,'item->setOutfitFavorite(cat->getIsFavorite());','''if (pbFavoritesOnly && item->isFavorite() != cat->getIsFavorite()) pbRefilter = true;
+            item->setOutfitFavorite(cat->getIsFavorite());''')
+change(gallery,'mOutfitMap.insert(LLOutfitGallery::outfit_map_value_t(cat_id, item));','''mOutfitMap.insert(LLOutfitGallery::outfit_map_value_t(cat_id, item));
+    if (pbFavoritesOnly) pbRefilter = true;''')
+change(gallery,'    if(mFavorite && draw_star())','''    if (mGallery && mGallery->pbSmartPad())
+    {
+        static LLPointer<LLUIImage> heart = LLRender2D::getInstance()->getUIImage("PBHeart");
+        static LLPointer<LLUIImage> liked = LLRender2D::getInstance()->getUIImage("PBHeartOn");
+        static LLPointer<LLUIImage> check = LLRender2D::getInstance()->getUIImage("PBChosen");
+        auto mark = mFavorite ? liked : heart;
+        if (mark) mark->draw(border.mRight-29,border.mTop-29,26,26);
+        if (mSelected && check) check->draw(border.mRight-29,border.mBottom+3,26,26);
+    }
+    else if(mFavorite && draw_star())''')
+change(gallery,'''bool LLOutfitGalleryItem::handleMouseDown(S32 x, S32 y, MASK mask)
+{''','''bool LLOutfitGalleryItem::handleMouseDown(S32 x, S32 y, MASK mask)
+{
+    if (mGallery && mGallery->pbSmartPad() && mUUID.notNull() &&
+        x >= mPreviewIcon->getRect().mRight-32 && y >= mPreviewIcon->getRect().mTop-32) {
+        toggle_favorite(mUUID);
+        return true;
+    }''')
+change(gallery,'    return openOutfitsContent() || LLPanel::handleDoubleClick(x, y, mask);','''    if (mGallery && mGallery->pbSmartPad() && x >= mPreviewIcon->getRect().mRight-32 &&
+        y >= mPreviewIcon->getRect().mTop-32) return true;
+    return openOutfitsContent() || LLPanel::handleDoubleClick(x, y, mask);''')
+
+inv='pfotenblickinventory.cpp'
+change('pfotenblickinventory.h','    void wearOutfit();','''    void wearOutfit();
+    void pbChange(bool append);
+    LLUUID pbPrevious;
+    bool pbLocked = false;
+    bool pbExtras = false;
+    int pbPage = 0;''')
+change(inv,'#include "lltextbox.h"','#include "lltextbox.h"\n#include "lltabcontainer.h"')
+change(inv,'    bind("wear_outfit", &PfotenblickInventory::wearOutfit);','''    bind("wear_outfit", &PfotenblickInventory::wearOutfit);
+    getChild<LLButton>("pb_tools")->setCommitCallback([this](LLUICtrl*,const LLSD&) {
+        pbExtras = !pbExtras;
+        const char* tools[] = {"pb_duplicates","pb_uploads","pb_photos","pb_selection","save_outfit","ai_mark_photo","ai_mark_text"};
+        for (const char* keyName : tools) getChild<LLButton>(keyName)->setVisible(pbExtras);
+        getChild<LLButton>("pb_tools")->setToggleState(pbExtras);
+        getChild<LLTextBox>("inventory_status")->setVisible(pbExtras);
+    });
+    const char* pages[] = {"pb_looks","pb_clothes","pb_favorites","pb_duplicates","pb_uploads","pb_photos","pb_selection"};
+    for (int i=0; i<7; ++i) {
+        getChild<LLButton>(pages[i])->setCommitCallback([this,i](LLUICtrl*,const LLSD&) {
+            pbPage = i;
+            getChild<LLTabContainer>("inventory_tabs")->selectTab(i==2 ? 0 : (i>2 ? i-1 : i));
+            mGallery->pbFilterFavorites(i==2);
+            filter();
+        });
+    }
+    getChild<LLButton>("pb_add")->setCommitCallback([this](LLUICtrl*,const LLSD&) { pbChange(true); });
+    getChild<LLButton>("pb_lock")->setCommitCallback([this](LLUICtrl*,const LLSD&) {
+        pbLocked = !pbLocked;
+    });
+    getChild<LLButton>("pb_undo")->setCommitCallback([this](LLUICtrl*,const LLSD&) {
+        if (!ready() || pbLocked || pbPrevious.isNull() || LLAppearanceMgr::instance().isOutfitLocked()) return;
+        auto* cat = gInventory.getCategory(pbPrevious);
+        if (cat && cat->getPreferredType()==LLFolderType::FT_OUTFIT &&
+            !gInventory.isObjectDescendentOf(pbPrevious,gInventory.findCategoryUUIDForType(LLFolderType::FT_TRASH))) {
+            const LLUUID prior = pbPrevious;
+            pbPrevious.setNull();
+            LLAppearanceMgr::instance().replaceCurrentOutfit(prior);
+        }
+    });
+    LL_INFOS("Pfotenblick") << "Pfotenblick 30 SmartPad native gallery" << LL_ENDL;''')
+change(inv,'    if (account != mAccount || grid != mGrid) {','''    if (account != mAccount || grid != mGrid) {
+        pbPrevious.setNull();
+        pbLocked = false;''')
+change(inv,'''    getChild<LLButton>("wear_outfit")->setEnabled(active && outfit.notNull()
+        && gInventory.getCategory(outfit) && !LLAppearanceMgr::instance().isOutfitLocked());''','''    const bool edit = active && !pbLocked && !LLAppearanceMgr::instance().isOutfitLocked();
+    const bool selected = edit && outfit.notNull() && gInventory.getCategory(outfit) && mGallery->pbAvailable(outfit);
+    getChild<LLButton>("wear_outfit")->setEnabled(selected);
+    getChild<LLButton>("pb_add")->setEnabled(selected);
+    getChild<LLButton>("pb_undo")->setEnabled(edit && pbPrevious.notNull() && gInventory.getCategory(pbPrevious));
+    getChild<LLButton>("pb_lock")->setToggleState(pbLocked);
+    getChild<LLButton>("pb_looks")->setToggleState(pbPage==0);
+    getChild<LLButton>("pb_clothes")->setToggleState(pbPage==1);
+    getChild<LLButton>("pb_favorites")->setToggleState(pbPage==2);''')
+s=(base/inv).read_text(encoding='utf-8')
+change(inv,s[s.index('void PfotenblickInventory::wearOutfit()'):s.index('void PfotenblickInventory::saveOutfit()')],'''void PfotenblickInventory::wearOutfit() { pbChange(false); }
+
+void PfotenblickInventory::pbChange(bool append) {
+    auto& mgr = LLAppearanceMgr::instance();
+    if (!ready() || pbLocked || mgr.isOutfitLocked()) return;
+    const LLUUID id = mGallery->getSelectedOutfitUUID();
+    if (id.isNull() || !validFolder(id) || !gInventory.getCategory(id) || !mGallery->pbAvailable(id)) return;
+    if (append && !mgr.getCanAddToCOF(id)) return;
+    if (!append && !mgr.getCanReplaceCOF(id)) return;
+    // A saved outfit can be restored exactly only when no unsaved changes were present.
+    pbPrevious = mgr.isOutfitDirty() ? LLUUID::null : mgr.getBaseOutfitUUID();
+    if (append) mgr.addCategoryToCurrentOutfit(id);
+    else mGallery->wearSelectedOutfit();
+}
+
+''')
+
+change('lltoolbarview.cpp','#include "lltoolbarview.h"','''#include "lltoolbarview.h"
+#include "fsnearbychatcontrol.h"
+#include "llvoiceclient.h"''')
+change('lltoolbarview.cpp','bool LLToolBarView::postBuild()\n{','''bool LLToolBarView::postBuild()
+{
+    getChild<LLButton>("pb_send")->setCommitCallback([this](LLUICtrl*,const LLSD&) {
+        auto* entry = getChild<FSNearbyChatControl>("default_chat_bar");
+        if (entry->isInVisibleChain() && entry->getEnabled()) {
+            entry->setFocus(true);
+            entry->handleKeyHere(KEY_RETURN,MASK_NONE);
+        }
+    });
+    getChild<LLButton>("pb_voice")->setCommitCallback([](LLUICtrl*,const LLSD&) {
+        auto* voice = LLVoiceClient::getInstance();
+        if (voice && voice->voiceEnabled()) voice->toggleUserPTTState();
+    });''')
+change('lltoolbarview.cpp','void LLToolBarView::draw()\n{','''void LLToolBarView::draw()
+{
+    auto* pbVoiceClient = LLVoiceClient::getInstance();
+    getChild<LLButton>("pb_voice")->setToggleState(pbVoiceClient && pbVoiceClient->getUserPTTState());''')
+
+# Leave menu item bindings, keyboard shortcuts and submenu positioning native.
+change('llviewermenu.cpp','gMenuBarView->setRect(LLRect(0, menu_bar_holder->getRect().mTop, 0, menu_bar_holder->getRect().mTop - MENU_BAR_HEIGHT));',
+'''gMenuBarView->setRect(LLRect(166, menu_bar_holder->getRect().mTop-9, 166, menu_bar_holder->getRect().mTop-9 - MENU_BAR_HEIGHT));''')
+change('../llui/llmenugl.cpp','''void LLMenuBarGL::arrange( void )
+{
+    U32 pos = 0;''','''void LLMenuBarGL::arrange( void )
+{
+    const U32 pbSpace = getName()=="Main Menu" ? 22U : 0U;
+    U32 pos = 0;''')
+change('../llui/llmenugl.cpp','            pos += item->getNominalWidth();','            pos += item->getNominalWidth() + pbSpace;')
+change('llstatusbar.cpp','#include "llstatusbar.h"','#include "llstatusbar.h"\n#include "llweb.h"')
+change('llstatusbar.cpp','bool LLStatusBar::postBuild()\n{','''bool LLStatusBar::postBuild()
+{
+    getChild<LLButton>("pb_ai")->setCommitCallback([](LLUICtrl*,const LLSD&) {
+        LLWeb::loadURLInternal("https://chatgpt.com/", "pfotenblick_chatgpt");
+    });
+    getChild<LLButton>("pb_homes")->setCommitCallback([](LLUICtrl*,const LLSD&) {
+        LLFloaterReg::toggleInstance("pfotenblick_homes");
+    });
+    getChild<LLButton>("pb_wardrobe")->setCommitCallback([](LLUICtrl*,const LLSD&) {
+        if (!gRlvHandler.hasBehaviour(RLV_BHVR_SHOWINV))
+            LLFloaterReg::toggleInstance("pfotenblick_inventory");
+    });
+    getChild<LLButton>("pb_bell")->setCommitCallback([](LLUICtrl*,const LLSD&) {
+        LLFloaterReg::toggleInstance("notification_well_window");
+    });
+    getChild<LLButton>("pb_region")->setCommitCallback([this](LLUICtrl*,const LLSD&) {
+        if (!gRlvHandler.hasBehaviour(RLV_BHVR_SHOWLOC)) onInfoButtonClicked();
+    });
+    getChild<LLButton>("pb_money")->setCommitCallback([](LLUICtrl*,const LLSD&) {
+        LLFloaterReg::showInstance("buy_currency");
+    });''')
+change('llstatusbar.cpp','''    updateHealth();
+    LLPanel::draw();''','''    updateHealth();
+    // The compact status row uses the viewer's own masked balance and location policy.
+    mTimeMediaPanel->setVisible(false);
+    mBalancePanel->setVisible(false);
+    mParcelInfoPanel->setVisible(false);
+    mOmnifilterPanel->setVisible(false);
+    mSearchPanel->setVisible(false);
+    mBandwidthButton->setVisible(false);
+    mSGBandwidth->setVisible(false);
+    mSGPacketLoss->setVisible(false);
+    auto* place = getChild<LLButton>("pb_region");
+    auto* wallet = getChild<LLButton>("pb_money");
+    const auto* region = gAgent.getRegion();
+    const S32 room = getRect().getWidth() - gMenuBarView->getRect().mRight;
+    const bool compact = room < 630;
+    const S32 start = getRect().getWidth() - (compact ? 340 : 624);
+    auto shortcut = [this, start](const char* id, S32 offset, S32 width, const char* label) {
+        auto* b = getChild<LLButton>(id);
+        b->setVisible(start >= gMenuBarView->getRect().mRight);
+        if (b->getRect().mLeft != start+offset || b->getRect().getWidth()!=width) {
+            b->setOrigin(start+offset,b->getRect().mBottom);
+            b->reshape(width,32);
+        }
+        b->setLabel(std::string(label));
+    };
+    shortcut("pb_ai",0,compact?48:88,compact?"GPT":"ChatGPT");
+    shortcut("pb_homes",compact?50:90,compact?60:94,compact?"3 Heim":"3 Zuhause");
+    shortcut("pb_wardrobe",compact?112:186,compact?70:128,compact?"Looks":"Kleiderschrank");
+    const bool displayPlace = !compact && region && !gRlvHandler.hasBehaviour(RLV_BHVR_SHOWLOC)
+        && getRect().getWidth() >= gMenuBarView->getRect().mRight+310;
+    place->setVisible(displayPlace);
+    if (displayPlace) place->setLabel(region->getName());
+    wallet->setVisible(gSavedSettings.getBOOL("FSShowCurrencyBalanceInStatusbar")
+        && getRect().getWidth() >= gMenuBarView->getRect().mRight+154);
+    if (wallet->getVisible()) wallet->setLabel(mBoxBalance->getText());
+    LLPanel::draw();''')
+
+# Group pictures remain opt-in. Accept exactly on the existing attachment click.
+change('lltoastgroupnotifypanel.cpp','        mInventoryOffer = new LLOfferInfo(payload["inventory_offer"]);','''        mInventoryOffer = new LLOfferInfo(payload["inventory_offer"]);
+        if (mInventoryOffer->mType == LLAssetType::AT_TEXTURE) {
+            pAttachLink->setText(std::string("Bild ansehen  -  ") + payload["inventory_name"].asString());
+            pAttachLink->setToolTip(LLStringExplicit("Bild ins Inventar aufnehmen und mit Behalten / Verwerfen anzeigen"));
+        }''')
+change('llviewermessage.cpp','''class LLOpenTaskGroupOffer : public LLInventoryAddedObserver
+{
+protected:''','''class LLOpenTaskGroupOffer : public LLInventoryAddedObserver
+{
+public:
+    LLOpenTaskGroupOffer(LLAssetType::EType type, const std::string& name, const LLUUID& folder)
+        : pbTexture(type == LLAssetType::AT_TEXTURE), pbName(name), pbFolder(folder) {}
+private:
+    bool pbTexture;
+    std::string pbName;
+    LLUUID pbFolder;
+protected:''')
+change('llviewermessage.cpp','opener = new LLOpenTaskGroupOffer;', 'opener = new LLOpenTaskGroupOffer(mType, mDesc, mFolderID);',2)
+change('llviewermessage.cpp','''        //open_inventory_offer(added, "group_offer");
+        if (gSavedSettings.getBOOL("ShowNewInventory"))''','''        if (pbTexture) {
+            uuid_vec_t matches;
+            for (const auto& id : added) {
+                auto* item = gInventory.getItem(id);
+                if (item && item->getActualType()==LLAssetType::AT_TEXTURE &&
+                    item->getName()==pbName && item->getParentUUID()==pbFolder) matches.push_back(id);
+            }
+            if (matches.size()==1 && !gRlvHandler.hasBehaviour(RLV_BHVR_SHOWINV))
+                open_inventory_offer(matches,"group_offer");
+        }
+        else if (gSavedSettings.getBOOL("ShowNewInventory"))''')
+
+change('lltoastgroupnotifypanel.cpp','        mInventoryOffer->forceResponse(IOR_ACCEPT);','''        auto* accepted = mInventoryOffer;
+        const bool openable = isAttachmentOpenable(accepted->mType);
+        mInventoryOffer = nullptr;
+        accepted->forceResponse(IOR_ACCEPT);''')
+change('lltoastgroupnotifypanel.cpp','if (!isAttachmentOpenable(mInventoryOffer->mType))','if (!openable)')
+
+# Use the same command IDs as the installer and retain native enable/commit hooks.
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'smartbar'))
+from prepare_smartbar import ORDER
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'personal-cat'))
+from shell29 import LABELS
+entries=', '.join('"'+key+'"' for key in ORDER)
+anchor='    // SL-18581: Don\'t show the starter avatar toolbar button for NUX users'
+change('lltoolbarview.cpp',anchor,'''    // Restore absent dock commands without clearing account-specific extras.
+    auto* pbDock = mToolbars[LLToolBarEnums::TOOLBAR_BOTTOM];
+    if (pbDock)
+    {
+        pbDock->setButtonType(LLToolBarEnums::BTNTYPE_ICONS_ONLY);
+        const char* const pbCommands[] = {''' + entries + '''};
+        for (const char* name : pbCommands)
+        {
+            const LLCommandId id{std::string(name)};
+            if (hasCommand(id) == LLToolBarEnums::TOOLBAR_NONE)
+                addCommandInternal(id, pbDock);
+        }
+    }
+''' + anchor)
+anchor='    button_p.overwriteFrom(mButtonParams[mButtonType]);'
+labels='\n'.join('        if (pbName == "'+key+'") pbLabel = "'+label+'";'
+                 for key,label in zip(ORDER,LABELS) if key!='stop_animations')
+change('../llui/lltoolbar.cpp',anchor,anchor+'''
+    if (getName() == "toolbar_bottom" && mButtonType == BTNTYPE_ICONS_ONLY)
+    {
+        const std::string& pbName = commandp->name();
+        std::string pbLabel;
+''' + labels + '''
+        if (!pbLabel.empty())
+        {
+            button_p.image_overlay = LLUI::getUIImage("PB31Glyph_" + pbName);
+            button_p.label = pbLabel;
+            button_p.label_selected = pbLabel;
+            button_p.pad_bottom = -13;
+            button_p.auto_resize = true;
+        }
+    }''')

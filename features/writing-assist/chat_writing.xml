@@ -1,0 +1,25 @@
+<panel top_pad="1" bottom="-1" left="1" right="-1" follows="all"
+       label="Schreibhilfe" name="PfotenblickWriting">
+  <text name="pf_writing_heading" top="18" left="20" width="490" height="24"
+        follows="left|top" layout="topleft" font="SansSerifLarge">Leichter schreiben</text>
+  <text name="pf_writing_intro" top="52" left="20" width="490" height="48"
+        follows="left|top" layout="topleft" wrap="true">Die Schreibhilfe arbeitet direkt im Chat, in IMs und in Gruppenchats. Wörterbuch und Korrekturliste sind im Viewer enthalten.</text>
+  <check_box name="pf_writing_autocorrect" top="110" left="20" width="490" height="20"
+        follows="left|top" layout="topleft" control_name="AutoReplace"
+        label="Bekannte Tippfehler beim Schreiben korrigieren" />
+  <text name="pf_writing_example" top="139" left="40" width="470" height="48"
+        follows="left|top" layout="topleft" wrap="true">Zum Beispiel: kanst + Leerzeichen wird zu kannst. Die Liste berichtigt einzelne bekannte Schreibfehler; sie formuliert keine ganzen Sätze um.</text>
+  <button name="pf_writing_edit_list" top="192" left="40" width="220" height="25"
+        follows="left|top" layout="topleft" label="Korrekturliste bearbeiten…"
+        commit_callback.function="Pref.AutoReplace" />
+  <check_box name="pf_writing_spellcheck" top="241" left="20" width="490" height="20"
+        follows="left|top" layout="topleft" control_name="SpellCheck"
+        label="Unbekannte Wörter unterstreichen" />
+  <text name="pf_writing_suggestions" top="270" left="40" width="470" height="44"
+        follows="left|top" layout="topleft" wrap="true">Rechtsklick auf ein markiertes Wort zeigt Vorschläge. Eigene Wörter kannst du dort ins persönliche Wörterbuch aufnehmen.</text>
+  <button name="pf_writing_dictionary" top="321" left="40" width="220" height="25"
+        follows="left|top" layout="topleft" label="Wörterbuch &amp; Vorschläge…"
+        commit_callback.function="Pref.SpellChecker" />
+  <text name="pf_writing_footer" top="372" left="20" width="490" height="48"
+        follows="left|top" layout="topleft" wrap="true">Beide Hilfen lassen sich hier einzeln abschalten. Die Schreibhilfe verarbeitet deinen Text auf deinem Computer.</text>
+</panel>
