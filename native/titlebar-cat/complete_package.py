@@ -311,8 +311,8 @@ def prepare(base_zip, seven_zip, output, firestorm, *, native_setup=False,
         checked_hash(base_zip, expected_setup_sha256)
         setup_sha256 = expected_setup_sha256
         viewer_sha256 = expected_viewer_sha256
-        package_version = 32
-        launch_args = LAUNCH_ARGS.replace(CHANNEL, "Pfotenblick 32") + ' --set UsePieMenu 0 --settings settings_pfotenblick.xml'
+        package_version = 33
+        launch_args = LAUNCH_ARGS.replace(CHANNEL, "Pfotenblick 33") + ' --set UsePieMenu 0 --settings settings_pfotenblick.xml'
     else:
         checked_hash(base_zip, BASE_ZIP_SHA256)
         setup_sha256 = BASE_SETUP_SHA256

@@ -158,15 +158,25 @@ change('lltoolbarview.cpp','void LLToolBarView::draw()\n{','''void LLToolBarView
 
 # Leave menu item bindings, keyboard shortcuts and submenu positioning native.
 change('llviewermenu.cpp','gMenuBarView->setRect(LLRect(0, menu_bar_holder->getRect().mTop, 0, menu_bar_holder->getRect().mTop - MENU_BAR_HEIGHT));',
-'''gMenuBarView->setRect(LLRect(166, menu_bar_holder->getRect().mTop-9, 166, menu_bar_holder->getRect().mTop-9 - MENU_BAR_HEIGHT));''')
+'''gMenuBarView->setRect(LLRect(50, menu_bar_holder->getRect().mTop-9, 50, menu_bar_holder->getRect().mTop-9 - MENU_BAR_HEIGHT));''')
 change('../llui/llmenugl.cpp','''void LLMenuBarGL::arrange( void )
 {
     U32 pos = 0;''','''void LLMenuBarGL::arrange( void )
 {
-    const U32 pbSpace = getName()=="Main Menu" ? 22U : 0U;
+    const U32 pbSpace = getName()=="Main Menu" ? 6U : 0U;
     U32 pos = 0;''')
 change('../llui/llmenugl.cpp','            pos += item->getNominalWidth();','            pos += item->getNominalWidth() + pbSpace;')
-change('llstatusbar.cpp','#include "llstatusbar.h"','#include "llstatusbar.h"\n#include "llweb.h"')
+# Track additions independently of IM counts. Opening the well acknowledges pending notices.
+change('llchiclet.h','    LOG_CLASS(LLNotificationChiclet);','''    LOG_CLASS(LLNotificationChiclet);
+public:
+    inline static bool pbPending = false;
+private:''')
+change('llchiclet.cpp','void LLNotificationChiclet::setCounter(S32 counter)\n{','''void LLNotificationChiclet::setCounter(S32 counter)
+{
+    if (counter > getCounter()) pbPending = true;
+    if (counter <= 0) pbPending = false;''')
+change('llstatusbar.cpp','mFPSText->setText(llformat("%.1f", fps));','mFPSText->setText(llformat("%.1f FPS", fps));')
+change('llstatusbar.cpp','#include "llstatusbar.h"','#include "llstatusbar.h"\n#include "llweb.h"\n#include "llchiclet.h"')
 change('llstatusbar.cpp','bool LLStatusBar::postBuild()\n{','''bool LLStatusBar::postBuild()
 {
     getChild<LLButton>("pb_ai")->setCommitCallback([](LLUICtrl*,const LLSD&) {
@@ -175,9 +185,14 @@ change('llstatusbar.cpp','bool LLStatusBar::postBuild()\n{','''bool LLStatusBar:
     getChild<LLButton>("pb_homes")->setCommitCallback([](LLUICtrl*,const LLSD&) {
         LLFloaterReg::toggleInstance("pfotenblick_homes");
     });
-    getChild<LLButton>("pb_wardrobe")->setCommitCallback([](LLUICtrl*,const LLSD&) {
-        if (!gRlvHandler.hasBehaviour(RLV_BHVR_SHOWINV))
-            LLFloaterReg::toggleInstance("pfotenblick_inventory");
+    getChild<LLButton>("pb_home")->setCommitCallback([](LLUICtrl*,const LLSD&) {
+        auto* r = gAgent.getRegion();
+        if (r && (gAgent.isGodlike() || !r->isPrelude()) &&
+            !gRlvHandler.hasBehaviour(RLV_BHVR_TPLM) && !gRlvHandler.hasBehaviour(RLV_BHVR_TPLOC))
+            gAgent.teleportHome();
+    });
+    getChild<LLButton>("pb_star")->setCommitCallback([this](LLUICtrl*,const LLSD&) {
+        onContextMenuItemClicked("landmark");
     });
     getChild<LLButton>("pb_bell")->setCommitCallback([](LLUICtrl*,const LLSD&) {
         LLFloaterReg::toggleInstance("notification_well_window");
@@ -191,7 +206,7 @@ change('llstatusbar.cpp','bool LLStatusBar::postBuild()\n{','''bool LLStatusBar:
 change('llstatusbar.cpp','''    updateHealth();
     LLPanel::draw();''','''    updateHealth();
     // The compact status row uses the viewer's own masked balance and location policy.
-    mTimeMediaPanel->setVisible(false);
+
     mBalancePanel->setVisible(false);
     mParcelInfoPanel->setVisible(false);
     mOmnifilterPanel->setVisible(false);
@@ -199,31 +214,54 @@ change('llstatusbar.cpp','''    updateHealth();
     mBandwidthButton->setVisible(false);
     mSGBandwidth->setVisible(false);
     mSGPacketLoss->setVisible(false);
-    auto* place = getChild<LLButton>("pb_region");
-    auto* wallet = getChild<LLButton>("pb_money");
-    const auto* region = gAgent.getRegion();
-    const S32 room = getRect().getWidth() - gMenuBarView->getRect().mRight;
-    const bool compact = room < 630;
-    const S32 start = getRect().getWidth() - (compact ? 340 : 624);
-    auto shortcut = [this, start](const char* id, S32 offset, S32 width, const char* label) {
-        auto* b = getChild<LLButton>(id);
-        b->setVisible(start >= gMenuBarView->getRect().mRight);
-        if (b->getRect().mLeft != start+offset || b->getRect().getWidth()!=width) {
-            b->setOrigin(start+offset,b->getRect().mBottom);
-            b->reshape(width,32);
-        }
-        b->setLabel(std::string(label));
+    const S32 left = gMenuBarView->getRect().mRight + 6;
+    S32 edge = getRect().getWidth() - 3;
+    auto reserve = [&edge,left](LLView* view, S32 width, bool wanted) {
+        const bool show = wanted && edge - width >= left;
+        view->setVisible(show);
+        if (!show) return;
+        edge -= width;
+        if (view->getRect().getWidth()!=width) view->reshape(width,32);
+        if (view->getRect().mLeft!=edge) view->setOrigin(edge,3);
+        edge -= 3;
     };
-    shortcut("pb_ai",0,compact?48:88,compact?"GPT":"ChatGPT");
-    shortcut("pb_homes",compact?50:90,compact?60:94,compact?"3 Heim":"3 Zuhause");
-    shortcut("pb_wardrobe",compact?112:186,compact?70:128,compact?"Looks":"Kleiderschrank");
-    const bool displayPlace = !compact && region && !gRlvHandler.hasBehaviour(RLV_BHVR_SHOWLOC)
-        && getRect().getWidth() >= gMenuBarView->getRect().mRight+310;
-    place->setVisible(displayPlace);
-    if (displayPlace) place->setLabel(region->getName());
-    wallet->setVisible(gSavedSettings.getBOOL("FSShowCurrencyBalanceInStatusbar")
-        && getRect().getWidth() >= gMenuBarView->getRect().mRight+154);
+    auto* bell = getChild<LLButton>("pb_bell");
+    reserve(bell,36,true);
+    if (LLFloaterReg::instanceVisible("notification_well_window"))
+        LLNotificationChiclet::pbPending = false;
+    const bool pending = LLNotificationChiclet::pbPending;
+    const LLColor4 tint = pending ? LLColor4(1.f,.14f,.18f,1.f) : LLColor4(.2f,1.f,.5f,1.f);
+    bell->setImageOverlay("PBBell", LLFontGL::HCENTER, tint);
+    bell->setImageOverlaySelectedColor(tint);
+    const S32 mediaWidth = mTimeMediaPanel->getRect().getWidth();
+    const bool media = mTextTime->getVisible() && edge-mediaWidth >= left;
+    mTimeMediaPanel->setVisible(media);
+    if (media) {
+        edge -= mediaWidth;
+        mTimeMediaPanel->setOrigin(edge,10);
+        edge -= 3;
+    }
+    auto* wallet = getChild<LLButton>("pb_money");
+    reserve(wallet,96,gSavedSettings.getBOOL("FSShowCurrencyBalanceInStatusbar"));
     if (wallet->getVisible()) wallet->setLabel(mBoxBalance->getText());
+    const bool compact = edge-left < 440;
+    auto* homes = getChild<LLButton>("pb_homes");
+    auto* ai = getChild<LLButton>("pb_ai");
+    reserve(homes,compact?65:100,true);
+    homes->setLabel(std::string(compact?"3 Heim":"3 Zuhause"));
+    reserve(getChild<LLButton>("pb_home"),36,true);
+    reserve(ai,compact?52:90,true);
+    ai->setLabel(std::string(compact?"GPT":"ChatGPT"));
+    const bool location = gAgent.getRegion() && !gRlvHandler.hasBehaviour(RLV_BHVR_SHOWLOC)
+        && edge-left >= 154;
+    reserve(getChild<LLButton>("pb_star"),34,location);
+    auto* place = getChild<LLButton>("pb_region");
+    reserve(place,edge-left,location);
+    if (location) {
+        std::string label;
+        buildLocationString(label,true);
+        place->setLabel(label);
+    } else place->setLabel(std::string());
     LLPanel::draw();''')
 
 # Group pictures remain opt-in. Accept exactly on the existing attachment click.

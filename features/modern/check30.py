@@ -20,9 +20,11 @@ def check(folder):
     main=read('en/main_view')
     for key in ('status_bar_container','menu_bar_holder'):
         assert one(main,key).get('height')==header.get('height')=='38'
-    for key in ('pb_region','pb_money','pb_bell','pb_brand','pb_name'):
+    for key in ('pb_region','pb_money','pb_bell','pb_brand','pb_home','pb_star','TimeText','FPSText','time_and_media_bg','stream_toggle_btn','media_toggle_btn','volume_btn'):
         one(header,key)
-    for key in ('pb_ai','pb_homes','pb_wardrobe'):
+    for key in ('pb_name','pb_wardrobe'):
+        assert header.find(f".//*[@name='{key}']") is None
+    for key in ('pb_ai','pb_homes'):
         b=one(header,key)
         assert b.tag=='button' and b.get('label') and b.get('follows')=='right|top'
     bar=read('en/panel_toolbar_view')
@@ -77,7 +79,7 @@ def check(folder):
             glyph=one(atlas,'PB31Glyph_'+key)
             with Image.open(path/'textures'/glyph.get('file_name')) as img:
                 assert img.size==(104,104) and img.getchannel('A').getbbox()
-        for name in ['PBStop32','PBHeart','PBHeartOn','PBChosen','PBBell','PBPin','PBMic','PBSend','PBAction','PBGlass',
+        for name in ['PBStop32','PBHeart','PBHeartOn','PBChosen','PBHome33','PBStar33','PBBell','PBPin','PBMic','PBSend','PBAction','PBGlass',
                      'PB25_Icon_stop_animations','PB25_Icon_pb_smartpad','PB25_Icon_preferences']:
             rel=one(atlas,name).get('file_name')
             assert rel.startswith('pfotenblick/v30/')

@@ -14,7 +14,7 @@ function Get-PfotenblickSha256([string]$Path) {
 }
 try {
     $manifest = Get-Content -Raw -LiteralPath (Join-Path $InstallDir 'pfotenblick-package.json') | ConvertFrom-Json
-    if ($manifest.package -notin @(2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32)) { throw 'Unknown complete package' }
+    if ($manifest.package -notin @(2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33)) { throw 'Unknown complete package' }
     if ($manifest.package -ge 3 -and $manifest.source_head -notmatch '^[a-f0-9]{40}$') { throw 'Missing source commit' }
     if ($manifest.package -ge 28) {
         if ($manifest.personal_cat -or $manifest.embedded_cat_sha256 -or $manifest.app_icon.artwork -ne 'violet-paw') { throw 'Incorrect branding' }

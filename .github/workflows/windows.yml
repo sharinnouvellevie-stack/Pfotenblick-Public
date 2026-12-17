@@ -1,4 +1,4 @@
-name: Pfotenblick 32 Windows Setup
+name: Pfotenblick 33 Windows Setup
 on:
   push:
     branches: [main]
@@ -303,7 +303,7 @@ jobs:
         shell: pwsh
         run: |
           $folder = Join-Path $env:RUNNER_TEMP 'Pfotenblick complete install'
-          $setup = (Resolve-Path build/complete/Pfotenblick-Komplett-32-Setup.exe).Path
+          $setup = (Resolve-Path build/complete/Pfotenblick-Komplett-33-Setup.exe).Path
           powershell.exe -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File features/windows-icon/upgrade_fixture.ps1 -InstallDir $folder -Mode Seed
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $process = Start-Process -FilePath $setup -ArgumentList "/S /D=$folder" -PassThru
@@ -327,11 +327,11 @@ jobs:
       - id: check
         shell: pwsh
         run: |
-          $digest = (Get-FileHash build/complete/Pfotenblick-Komplett-32-Setup.exe -Algorithm SHA256).Hash
+          $digest = (Get-FileHash build/complete/Pfotenblick-Komplett-33-Setup.exe -Algorithm SHA256).Hash
           "checksum=$digest" >> $env:GITHUB_OUTPUT
       - uses: actions/cache/save@v4
         with:
-          path: build/complete/Pfotenblick-Komplett-32-Setup.exe
+          path: build/complete/Pfotenblick-Komplett-33-Setup.exe
           key: verified-smartpad-${{ github.run_id }}-${{ steps.check.outputs.checksum }}
   download:
     if: github.event.repository.private == false && github.repository == 'sharinnouvellevie-stack/Pfotenblick-Public'
@@ -342,7 +342,7 @@ jobs:
     steps:
       - uses: actions/cache/restore@v4
         with:
-          path: build/complete/Pfotenblick-Komplett-32-Setup.exe
+          path: build/complete/Pfotenblick-Komplett-33-Setup.exe
           key: verified-smartpad-${{ github.run_id }}-${{ needs.package.outputs.checksum }}
           fail-on-cache-miss: true
       - name: Store verified setup as an unpublished draft in the public source repository
@@ -352,10 +352,10 @@ jobs:
           EXPECTED: ${{ needs.package.outputs.checksum }}
         run: |
           set -eu
-          file=build/complete/Pfotenblick-Komplett-32-Setup.exe
+          file=build/complete/Pfotenblick-Komplett-33-Setup.exe
           echo "$EXPECTED  $file" | sha256sum --check
           test "$(gh api repos/$GITHUB_REPOSITORY --jq .private)" = false
-          tag="pfotenblick-32-$GITHUB_RUN_ID"
-          gh release create "$tag" "$file" --draft --target "$GITHUB_SHA" --repo "$GITHUB_REPOSITORY" --title "Pfotenblick 32 – SmartPad, schwebender Chat und neue Aktionsleiste" --notes "Windows-Setup mit integriertem Kleiderschrank. SHA-256 $EXPECTED"
+          tag="pfotenblick-33-$GITHUB_RUN_ID"
+          gh release create "$tag" "$file" --draft --target "$GITHUB_SHA" --repo "$GITHUB_REPOSITORY" --title "Pfotenblick 33 – Neue obere Leiste mit Ortsanzeige und Mediensteuerung" --notes "Windows-Setup mit integriertem Kleiderschrank. SHA-256 $EXPECTED"
           gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json isDraft,url,assets --jq '{isDraft,url,assets:[.assets[]|{name,size,digest,url}]}'
 

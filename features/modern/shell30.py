@@ -47,6 +47,11 @@ def glyph(key):
     elif key=='PBChosen':
         d.ellipse(p(1,1,23,23),fill='#b951f1',outline=white,width=7)
         line(6,12,10,16,18,8)
+    elif key=='PBHome33':
+        line(1,11,12,2,23,11)
+        line(4,9,4,22,10,22,10,15,14,15,14,22,20,22,20,9)
+    elif key=='PBStar33':
+        line(12,2,15,9,23,10,17,15,19,22,12,18,5,22,7,15,1,10,9,9,12,2)
     elif key=='PBBell':
         line(3,18,5,15,6,9,7,6,10,4,14,4,17,6,18,9,19,15,21,18,3,18)
         line(12,2,12,4)
@@ -189,18 +194,17 @@ def status(root):
     root.attrib.update(height='38',top='0',bg_opaque_image='PBTop',bg_opaque_image_overlay='1 1 1 1',
                        background_visible='true',background_opaque='true')
     put(root,'icon','pb_brand',13,4,30,30,image_name='PBMark',mouse_opaque='false',follows='left|top')
-    put(root,'text','pb_name',51,3,118,32,font='SansSerifLarge',font_style='BOLD',valign='center',
-        text_color='1 0.98 1 1',mouse_opaque='false',follows='left|top').text='Pfotenblick'
-    for x in (161,848,949):
-        put(root,'icon','pb_rule'+str(x),x,10,1,18,image_name='PBRule',mouse_opaque='false',
-            follows='left|top' if x==161 else 'right|top')
+    node(root,'time_and_media_bg',background_visible='false',top=10,width=279)
+    node(root,'FPSText',width=74)
+    button(root,'pb_home','',460,3,36,32,'Nach Hause teleportieren','PBHome33','right|top')
+    button(root,'pb_star','',320,3,34,32,'Landmarke erstellen oder öffnen','PBStar33','right|top')
     for key,label,x,w,tip in [
-        ('pb_ai','ChatGPT',376,88,'ChatGPT öffnen'),
-        ('pb_homes','3 Zuhause',466,94,'Drei gespeicherte Zuhause öffnen'),
-        ('pb_wardrobe','Kleiderschrank',562,128,'SmartPad – Kleiderschrank')]:
-        button(root,key,label,x,3,w,32,tip,'','right|top').set('font','SansSerifSmall')
-    region=button(root,'pb_region','',694,3,152,32,'Ortsinformationen',follows='right|top')
-    region.attrib.update(image_overlay='PBPin',image_overlay_alignment='left',image_top_pad='7',image_bottom_pad='7',
+        ('pb_ai','ChatGPT',360,88,'ChatGPT öffnen'),
+        ('pb_homes','3 Zuhause',500,94,'Drei gespeicherte Zuhause öffnen')]:
+        b=button(root,key,label,x,3,w,32,tip,'','right|top')
+        if key=='pb_ai': b.set('image_unselected','PBAction')
+    region=button(root,'pb_region','',100,3,220,32,'Ortsinformationen',follows='right|top')
+    region.attrib.update(image_unselected='PBSearch',image_overlay='PBPin',image_overlay_alignment='left',image_top_pad='7',image_bottom_pad='7',
                          image_overlay_color='1 1 1 1',use_ellipses='true',halign='left')
     button(root,'pb_money','',849,3,99,32,'L$ kaufen',follows='right|top')
     button(root,'pb_bell','',953,3,41,32,'Benachrichtigungen','PBBell','right|top')
@@ -226,7 +230,7 @@ def stage30(source,out):
             dst=out/skin/'textures'/filename
             dst.parent.mkdir(parents=True,exist_ok=True)
             im.save(dst)
-    for key in ('PBHeart','PBHeartOn','PBChosen','PBBell','PBPin','PBSend','PBMic','PBUndo','PBLock','PBBubble','PBLens'):
+    for key in ('PBHeart','PBHeartOn','PBChosen','PBHome33','PBStar33','PBBell','PBPin','PBSend','PBMic','PBUndo','PBLock','PBBubble','PBLens'):
         asset(key,glyph(key))
     for k,color,border,r in [('PBGlass','#231424ec','#ab78aabc',13),('PBTop','#29192cf7','#7e597ce0',6),
             ('PBSearch','#583e596e','#d1a2c696',14),('PBSearchFocus','#553656cc','#da87ff',14),
